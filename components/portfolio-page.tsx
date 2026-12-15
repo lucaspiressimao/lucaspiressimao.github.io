@@ -1,390 +1,457 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
+import { MotionConfig } from "framer-motion";
+import { CopyEmail } from "@/components/copy-email";
+import { LocalTime } from "@/components/local-time";
+import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
-import { contact, experience, focusAreas, intro, learning, openSourceProjects, principles, quickFacts, selectedWork, writingTopics } from "@/lib/site-data";
+import { SiteHeader } from "@/components/site-header";
+import {
+  contact,
+  experience,
+  focusAreas,
+  heroStats,
+  intro,
+  learning,
+  openSourceProjects,
+  principles,
+  selectedWork,
+  writingTopics,
+} from "@/lib/site-data";
 
 const navItems = [
   { label: "About", href: "#about" },
-  { label: "Open source", href: "#open-source" },
   { label: "Experience", href: "#experience" },
+  { label: "Open source", href: "#open-source" },
   { label: "Work", href: "#work" },
   { label: "Writing", href: "#writing" },
   { label: "Contact", href: "#contact" },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.2 },
-  transition: { duration: 0.6, ease: "easeOut" },
-};
+/** Hero choreography: per-element delays in ms, non-uniform on purpose. */
+const at = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
+
+const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 export function PortfolioPage() {
   return (
-    <main className="noise relative overflow-hidden">
-      <header className="sticky top-0 z-40 border-b border-white/5 bg-[#050816]/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 md:px-10">
-          <a href="#top" className="text-sm font-medium tracking-[-0.03em] text-slate-100">
-            Lucas Pires Simão
-          </a>
+    <MotionConfig reducedMotion="user">
+      <main className="grain relative">
+        <SiteHeader items={navItems} cv={contact.cv} />
 
-          <nav className="hidden items-center gap-7 text-sm text-slate-300/80 md:flex">
-            {navItems.map((item) => (
-              <a key={item.href} href={item.href} className="transition hover:text-white">
-                {item.label}
-              </a>
-            ))}
-          </nav>
+        <Hero />
+        <StackTicker />
+        <About />
+        <Experience />
+        <OpenSource />
+        <Work />
+        <Writing />
+        <Credentials />
+        <Contact />
+        <Footer />
 
-          <a
-            href={contact.cv}
-            className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-slate-100 transition hover:border-sky-300/25 hover:bg-white/[0.07]"
-          >
-            CV
-          </a>
-        </div>
-      </header>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: intro.name,
+              jobTitle: intro.title,
+              url: "https://lucas.piressimao.com.br",
+              sameAs: [contact.github, contact.linkedin],
+              address: { "@type": "PostalAddress", addressCountry: "BR" },
+              knowsAbout: focusAreas,
+            }),
+          }}
+        />
+      </main>
+    </MotionConfig>
+  );
+}
 
-      <section id="top" className="section-shell max-w-6xl pb-20 pt-16 md:pt-24">
-        <div className="grid gap-12 lg:grid-cols-[0.72fr_0.28fr] lg:items-start">
-          <motion.div {...fadeUp}>
-            <p className="section-label">{intro.location}</p>
-            <h1 className="mt-5 max-w-4xl text-[clamp(3.2rem,8vw,6.8rem)] font-semibold leading-[0.94] tracking-[-0.07em] text-slate-50">
-              {intro.name}
-            </h1>
-            <p className="mt-5 text-xl leading-9 tracking-[-0.03em] text-slate-200/88 md:max-w-3xl md:text-2xl">
-              {intro.title}
-            </p>
-            <p className="mt-8 max-w-3xl text-lg leading-9 text-slate-300/78">{intro.summary}</p>
-            <p className="mt-6 max-w-3xl text-base leading-8 text-slate-300/70">{intro.detail}</p>
+/* ------------------------------------------------------------------ */
 
-            <div className="mt-10 flex flex-wrap gap-3">
-              <a
-                href="#contact"
-                className="rounded-full bg-slate-50 px-5 py-3 text-sm font-medium text-slate-950 transition hover:bg-sky-100"
-              >
-                Get in touch
-              </a>
-              <a
-                href={contact.github}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-sm text-slate-100 transition hover:border-sky-300/25 hover:bg-white/[0.07]"
-              >
-                GitHub
-              </a>
-            </div>
-          </motion.div>
+function Hero() {
+  return (
+    <section id="top" className="shell pb-20 pt-28 md:pb-28 md:pt-36">
+      {/* Decoration: fades only. */}
+      <div className="fade-in flex flex-wrap items-center justify-between gap-3 eyebrow" style={at(0)}>
+        <span>{intro.title}</span>
+        <span className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
+          {intro.location} · <LocalTime />
+        </span>
+      </div>
 
-          <motion.aside {...fadeUp} transition={{ duration: 0.75, ease: "easeOut", delay: 0.08 }}>
-            <div className="panel overflow-hidden p-4">
-              <Image
-                src="/images/profile.jpg"
-                alt="Lucas Pires Simão"
-                width={720}
-                height={960}
-                className="h-auto w-full rounded-[24px] object-cover"
-                priority
-              />
-              <div className="px-2 pb-2 pt-5">
-                <p className="font-mono text-xs uppercase tracking-[0.3em] text-sky-300/72">Current focus</p>
-                <p className="mt-3 text-sm leading-7 text-slate-300/74">
-                  DevOps, cloud architecture, platform engineering, observability, AI automation and resilient delivery systems.
-                </p>
-              </div>
-            </div>
-          </motion.aside>
-        </div>
+      {/* Lead: the name rises out of its own line mask. */}
+      <h1 className="mt-10 text-[clamp(3.6rem,12.6vw,12.5rem)] font-medium leading-[0.86] tracking-[-0.06em] md:mt-14">
+        <span className="line-mask">
+          <span className="rise" style={at(80)}>
+            Lucas Pires
+          </span>
+        </span>
+        <span className="line-mask">
+          <span className="rise" style={at(190)}>
+            Simão<span className="font-serif font-normal italic tracking-[-0.02em] text-muted">.</span>
+          </span>
+        </span>
+      </h1>
 
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.7, ease: "easeOut", delay: 0.12 }}
-          className="mt-16 grid gap-4 md:grid-cols-2"
-        >
-          {quickFacts.map((fact) => (
-            <div key={fact} className="border-t border-white/10 pt-4 text-sm leading-7 text-slate-300/76">
-              {fact}
-            </div>
-          ))}
-        </motion.div>
-      </section>
-
-      <section id="about" className="section-shell max-w-6xl py-14">
-        <motion.div {...fadeUp}>
-          <SectionHeading
-            eyebrow="About"
-            title="A personal site should explain how someone thinks, not only what they ship."
-            description="The part of engineering I care about most is building systems that remain operable under pressure. That usually means making delivery more predictable, infrastructure easier to reason about, incidents faster to understand and teams less dependent on tribal knowledge."
+      <div className="mt-14 grid gap-10 md:mt-20 md:grid-cols-12 md:gap-x-6">
+        {/* Overlaps with the name: the image unmasks while the type settles. */}
+        <figure className="portrait clip-reveal relative aspect-[4/5] w-full max-w-[220px] overflow-hidden md:max-w-[340px] rounded-[6px] bg-surface md:col-span-4 lg:col-span-3" style={at(260)}>
+          <Image
+            src="/images/profile-portrait.jpg"
+            alt="Portrait of Lucas Pires Simão"
+            fill
+            sizes="(min-width: 768px) 340px, 100vw"
+            className="object-cover [filter:grayscale(1)_contrast(1.05)] [transition:filter_700ms_var(--ease-out)]"
+            priority
           />
-        </motion.div>
+        </figure>
 
-        <div className="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
+        {/* Support: summary and actions arrive together as one beat. */}
+        <div className="nudge-in flex flex-col justify-end md:col-span-8 md:col-start-5 lg:col-span-7 lg:col-start-6" style={at(440)}>
+          <p className="max-w-[26ch] text-balance text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.12] tracking-[-0.03em]">
+            I build and operate <em className="font-serif font-normal italic">AWS and Azure</em> platforms where delivery is
+            predictable and production is <em className="font-serif font-normal italic">visible</em>.
+          </p>
+          <p className="mt-8 max-w-[52ch] text-base leading-7 text-muted">{intro.detail}</p>
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            <a href="#contact" className="btn-solid">
+              Get in touch
+            </a>
+            <a href={contact.github} target="_blank" rel="noreferrer" className="btn-ghost">
+              GitHub <span aria-hidden>↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Decoration: stats fade in place last. */}
+      <dl className="fade-in mt-20 grid grid-cols-2 gap-x-6 md:mt-28 md:grid-cols-4" style={at(640)}>
+        {heroStats.map((stat) => (
+          <div key={stat.label} className="rule pb-8 pt-5">
+            <dt className="sr-only">{stat.label}</dt>
+            <dd className="text-[clamp(2.25rem,4.5vw,3.75rem)] font-medium leading-none tracking-[-0.05em]">{stat.value}</dd>
+            <dd className="mt-4 max-w-[24ch] text-sm leading-6 text-muted">{stat.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function StackTicker() {
+  const items = [...focusAreas, ...focusAreas];
+
+  return (
+    <div className="marquee rule overflow-hidden border-b border-line py-5" aria-label="Technologies I work with">
+      <ul className="marquee-track flex w-max gap-10 whitespace-nowrap font-mono text-xs uppercase tracking-[0.18em] text-muted">
+        {items.map((item, index) => (
+          <li key={`${item}-${index}`} className="flex items-center gap-10" aria-hidden={index >= focusAreas.length}>
+            {item}
+            <span className="text-faint" aria-hidden>
+              ✳
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className="shell scroll-mt-16 py-28 md:py-40">
+      <SectionHeading
+        index="01"
+        eyebrow="About"
+        title={
+          <>
+            I build systems that stay <em className="font-serif font-normal italic">operable</em> under pressure.
+          </>
+        }
+        description="That usually means making delivery more predictable, infrastructure easier to reason about, incidents faster to understand and teams less dependent on tribal knowledge."
+      />
+
+      <Reveal className="mt-20 grid gap-x-6 md:grid-cols-12" distance={16}>
+        <ol className="grid gap-x-12 md:col-span-9 md:col-start-4 md:grid-cols-2">
           {principles.map((item, index) => (
-            <motion.article
-              key={item.title}
-              {...fadeUp}
-              transition={{ duration: 0.55, ease: "easeOut", delay: index * 0.04 }}
-            >
-              <h3 className="text-2xl font-medium tracking-[-0.04em] text-slate-50">{item.title}</h3>
-              <p className="mt-4 text-base leading-8 text-slate-300/74">{item.text}</p>
-            </motion.article>
+            <li key={item.title} className="rule pb-12 pt-5">
+              <span className="eyebrow text-faint">{pad(index)}</span>
+              <h3 className="mt-6 text-2xl font-medium leading-tight tracking-[-0.03em]">{item.title}</h3>
+              <p className="mt-4 text-base leading-7 text-muted">{item.text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
+      </Reveal>
+    </section>
+  );
+}
 
-        <motion.div id="open-source" {...fadeUp} className="scroll-mt-24 mt-20 border-t border-white/10 pt-12">
-          <p className="section-label">Open source</p>
-          <div className="mt-5 grid gap-5 md:grid-cols-[0.72fr_0.28fr] md:items-end">
-            <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-50 md:text-4xl">
-              Projects built in the open
-            </h2>
-            <p className="text-sm leading-7 text-slate-300/70 md:text-right">
-              Free to use, inspect, adapt and improve.
-            </p>
-          </div>
+function Experience() {
+  return (
+    <section id="experience" className="shell scroll-mt-16 py-28 md:py-40">
+      <SectionHeading
+        index="02"
+        eyebrow="Experience"
+        title={
+          <>
+            Platforms for hospitality, <em className="font-serif font-normal italic">payments</em> and digital services.
+          </>
+        }
+      />
 
-          <div className="mt-8 grid gap-5">
-            {openSourceProjects.map((project) => (
-              <article key={project.name} className="panel grid gap-6 p-6 md:grid-cols-[auto_1fr_auto] md:items-center md:p-7">
-                <Image
-                  src={project.icon}
-                  alt={`${project.name} icon`}
-                  width={72}
-                  height={72}
-                  className="h-16 w-16 rounded-2xl object-cover md:h-[72px] md:w-[72px]"
-                />
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-[0.3em] text-sky-300/72">{project.fullName}</p>
-                  <h3 className="mt-2 text-2xl font-medium tracking-[-0.04em] text-slate-50">{project.name}</h3>
-                  <p className="mt-3 max-w-3xl text-base leading-7 text-slate-300/74">{project.description}</p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span key={tag} className="metric-chip">{tag}</span>
-                    ))}
-                  </div>
-                </div>
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center rounded-full border border-sky-300/20 bg-sky-300/[0.07] px-5 py-3 text-sm font-medium text-sky-200 transition hover:border-sky-300/40 hover:bg-sky-300/[0.12]"
-                >
-                  Explore {project.name} ↗
-                </a>
-              </article>
-            ))}
-          </div>
-        </motion.div>
-      </section>
+      <div className="mt-20">
+        {experience.map((item) => (
+          <Reveal as="article" key={item.company} distance={16} className="rule grid gap-y-8 py-12 md:grid-cols-12 md:gap-x-6 md:py-16">
+            <p className="eyebrow md:col-span-3">{item.period}</p>
 
-      <section id="experience" className="section-shell max-w-6xl py-14">
-        <motion.div {...fadeUp}>
-          <SectionHeading
-            eyebrow="Experience"
-            title="Selected experience"
-            description="Cloud platforms, application delivery and operational outcomes across hospitality, payments and digital services."
-          />
-        </motion.div>
+            <div className="md:col-span-4">
+              <h3 className="text-[clamp(2rem,3.6vw,3.25rem)] font-medium leading-none tracking-[-0.045em]">{item.company}</h3>
+              <p className="mt-3 text-muted">{item.role}</p>
+            </div>
 
-        <div className="mt-14 space-y-14">
-          {experience.map((item, index) => (
-            <motion.article
-              key={item.company}
-              {...fadeUp}
-              transition={{ duration: 0.55, ease: "easeOut", delay: index * 0.05 }}
-              className="grid gap-8 rounded-3xl border border-white/10 bg-white/[0.025] p-6 md:grid-cols-[0.28fr_0.72fr] md:gap-12 md:p-9"
-            >
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.3em] text-sky-300/72">{item.period}</p>
-                <h3 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-slate-50">{item.company}</h3>
-                <p className="mt-3 text-base text-slate-300/80">{item.role}</p>
-              </div>
-
-              <div>
-                <p className="text-lg leading-8 text-slate-200/84">{item.overview}</p>
-                <ul className="mt-6 space-y-4">
-                  {item.points.map((point) => (
-                    <li key={point} className="border-l border-slate-600 pl-4 text-base leading-8 text-slate-300">
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-7 flex flex-wrap gap-2" aria-label="Technologies">
-                  {item.stack.map((technology) => (
-                    <span key={technology} className="rounded-lg bg-slate-800/80 px-3 py-1.5 text-xs text-slate-300">{technology}</span>
-                  ))}
-                </div>
-                <div className="mt-7 rounded-xl border-l-2 border-sky-300 bg-sky-300/[0.06] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-sky-300">Key contribution</p>
-                  <p className="mt-2 text-base leading-7 text-slate-200">{item.achievement}</p>
-                </div>
-              </div>
-            </motion.article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-shell max-w-6xl py-14">
-        <div className="grid gap-14 lg:grid-cols-[0.44fr_0.56fr]">
-          <motion.div {...fadeUp}>
-            <SectionHeading
-              eyebrow="Focus"
-              title="Areas I work across"
-              description="AWS and Microsoft Azure infrastructure, Kubernetes operations, automated delivery and production observability."
-            />
-          </motion.div>
-
-          <motion.div {...fadeUp} transition={{ duration: 0.7, ease: "easeOut", delay: 0.08 }} className="flex flex-wrap gap-3 self-start">
-            {focusAreas.map((item) => (
-              <span key={item} className="metric-chip">
-                {item}
-              </span>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      <section id="work" className="section-shell max-w-6xl py-14">
-        <motion.div {...fadeUp}>
-          <SectionHeading
-            eyebrow="Selected work"
-            title="Projects and systems I like to build"
-            description="Outside of company roles, I tend to gravitate toward tooling, automation, documentation systems, AI for operations and small products where infrastructure thinking actually matters."
-          />
-        </motion.div>
-
-        <div className="mt-14 grid gap-8 lg:grid-cols-2">
-          {selectedWork.map((item, index) => (
-            <motion.article
-              key={item.title}
-              {...fadeUp}
-              transition={{ duration: 0.55, ease: "easeOut", delay: index * 0.05 }}
-              className="panel p-7"
-            >
-              <p className="font-mono text-xs uppercase tracking-[0.3em] text-sky-300/72">{item.kind}</p>
-              <h3 className="mt-4 text-2xl font-medium tracking-[-0.04em] text-slate-50">{item.title}</h3>
-              <p className="mt-4 text-base leading-8 text-slate-300/74">{item.text}</p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {item.stack.map((tag) => (
-                  <span key={tag} className="metric-chip">
-                    {tag}
-                  </span>
+            <div className="md:col-span-5">
+              <p className="text-lg leading-7">{item.overview}</p>
+              <ul className="mt-6 space-y-3">
+                {item.points.map((point) => (
+                  <li key={point} className="grid grid-cols-[1.25rem_1fr] text-[15px] leading-7 text-muted">
+                    <span className="text-faint" aria-hidden>
+                      —
+                    </span>
+                    {point}
+                  </li>
                 ))}
+              </ul>
+
+              <div className="mt-8 border-l border-signal/60 pl-4">
+                <p className="eyebrow text-signal/80">Key contribution</p>
+                <p className="mt-2 leading-7">{item.achievement}</p>
               </div>
-              <a
-                href={item.link}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-7 inline-flex text-sm text-sky-300 transition hover:text-sky-200"
-              >
-                View project
-              </a>
-            </motion.article>
+
+              <p className="mt-8 font-mono text-[11px] uppercase leading-6 tracking-[0.14em] text-faint" aria-label="Technologies">
+                {item.stack.join("  /  ")}
+              </p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function OpenSource() {
+  return (
+    <section id="open-source" className="shell scroll-mt-16 py-28 md:py-40">
+      <SectionHeading
+        index="03"
+        eyebrow="Open source"
+        title={
+          <>
+            Built in the open. Free to <em className="font-serif font-normal italic">inspect</em> and improve.
+          </>
+        }
+      />
+
+      <Reveal className="mt-20 grid gap-4 md:grid-cols-2" distance={16}>
+        {openSourceProjects.map((project) => (
+          <a
+            key={project.name}
+            href={project.url}
+            target="_blank"
+            rel="noreferrer"
+            className="row-hover group flex min-h-[420px] flex-col justify-between rounded-[6px] border border-line bg-surface p-7 transition-[border-color,transform] duration-300 ease-out hover:border-bone/25 active:scale-[0.99] md:p-10"
+          >
+            <div className="flex items-start justify-between">
+              <Image src={project.icon} alt="" width={64} height={64} className="h-14 w-14 rounded-[14px] object-cover" />
+              <span className="row-arrow text-2xl text-muted" aria-hidden>
+                ↗
+              </span>
+            </div>
+
+            <div>
+              <p className="eyebrow">{project.fullName}</p>
+              <h3 className="row-title mt-4 text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-none tracking-[-0.045em]">
+                {project.name}
+              </h3>
+              <p className="mt-5 max-w-[46ch] leading-7 text-muted">{project.description}</p>
+              <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.14em] text-faint">{project.tags.join("  /  ")}</p>
+            </div>
+          </a>
+        ))}
+      </Reveal>
+    </section>
+  );
+}
+
+function Work() {
+  return (
+    <section id="work" className="shell scroll-mt-16 py-28 md:py-40">
+      <SectionHeading
+        index="04"
+        eyebrow="Selected work"
+        title={
+          <>
+            Tools where infrastructure thinking <em className="font-serif font-normal italic">actually</em> matters.
+          </>
+        }
+        description="Outside of company roles, I gravitate toward tooling, automation, documentation systems, AI for operations and small products."
+      />
+
+      <Reveal as="div" className="mt-20 border-b border-line" distance={16}>
+        {selectedWork.map((item, index) => (
+          <a
+            key={item.title}
+            href={item.link}
+            target="_blank"
+            rel="noreferrer"
+            className="row-hover rule grid gap-y-4 py-10 md:grid-cols-12 md:gap-x-6"
+          >
+            <span className="eyebrow text-faint md:col-span-1">{pad(index)}</span>
+            <div className="md:col-span-6">
+              <h3 className="row-title text-[clamp(1.6rem,2.6vw,2.25rem)] font-medium leading-tight tracking-[-0.035em]">{item.title}</h3>
+              <p className="mt-4 max-w-[56ch] leading-7 text-muted">{item.text}</p>
+            </div>
+            <p className="eyebrow md:col-span-2 md:col-start-8">{item.kind}</p>
+            <div className="flex items-start justify-between gap-6 md:col-span-3">
+              <p className="font-mono text-[11px] uppercase leading-6 tracking-[0.14em] text-faint">{item.stack.join(" / ")}</p>
+              <span className="row-arrow text-xl text-muted" aria-hidden>
+                ↗
+              </span>
+            </div>
+          </a>
+        ))}
+      </Reveal>
+    </section>
+  );
+}
+
+function Writing() {
+  return (
+    <section id="writing" className="shell scroll-mt-16 py-28 md:py-40">
+      <SectionHeading
+        index="05"
+        eyebrow="Writing"
+        title={
+          <>
+            Notes from <em className="font-serif font-normal italic">production</em>, in progress.
+          </>
+        }
+        description="Deep dives, postmortems and practical pieces about infrastructure, cloud architecture, observability and AI-assisted operations."
+      />
+
+      <Reveal className="mt-20 grid md:grid-cols-12 md:gap-x-6" distance={16}>
+        <ol className="border-b border-line md:col-span-9 md:col-start-4">
+          {writingTopics.map((topic, index) => (
+            <li key={topic} className="rule grid grid-cols-[3rem_1fr] gap-x-4 py-6 md:grid-cols-[3rem_1fr_auto]">
+              <span className="eyebrow pt-1 text-faint">{pad(index)}</span>
+              <p className="text-lg leading-7 tracking-[-0.01em] md:text-xl">{topic}</p>
+              <span className="eyebrow col-start-2 mt-3 md:col-start-3 md:mt-1">Forthcoming</span>
+            </li>
           ))}
+        </ol>
+      </Reveal>
+    </section>
+  );
+}
+
+function CredentialList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <h3 className="eyebrow">{title}</h3>
+      <ul className="mt-6 border-b border-line">
+        {items.map((item) => {
+          const [name, ...meta] = item.split(" · ");
+          return (
+            <li key={item} className="rule flex items-baseline justify-between gap-6 py-4">
+              <span className="leading-6">{name}</span>
+              {meta.length ? (
+                <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-faint">{meta.join(" · ")}</span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Credentials() {
+  return (
+    <section className="shell py-28 md:py-40">
+      <SectionHeading index="06" eyebrow="Learning" title="Certifications and education." />
+
+      <Reveal className="mt-20 grid gap-16 md:grid-cols-12 md:gap-x-6" distance={16}>
+        <div className="md:col-span-5 md:col-start-4">
+          <CredentialList title="Certifications" items={learning.certifications} />
         </div>
-      </section>
-
-      <section id="writing" className="section-shell max-w-6xl py-14">
-        <div className="grid gap-14 lg:grid-cols-[0.42fr_0.58fr]">
-          <motion.div {...fadeUp}>
-            <SectionHeading
-              eyebrow="Writing"
-              title="I also want this site to become a place for technical writing."
-              description="The long-term direction is to publish notes, deep dives, postmortems and practical pieces about infrastructure, cloud architecture, observability and AI-assisted operations."
-            />
-          </motion.div>
-
-          <motion.div {...fadeUp} transition={{ duration: 0.7, ease: "easeOut", delay: 0.08 }} className="space-y-6">
-            {writingTopics.map((topic) => (
-              <div key={topic} className="border-t border-white/10 pt-5">
-                <p className="text-lg leading-8 text-slate-200/86">{topic}</p>
-              </div>
-            ))}
-          </motion.div>
+        <div className="md:col-span-4">
+          <CredentialList title="Education" items={learning.education} />
         </div>
-      </section>
+      </Reveal>
+    </section>
+  );
+}
 
-      <section className="section-shell max-w-6xl py-14">
-        <div className="grid gap-12 md:grid-cols-2">
-          <motion.article {...fadeUp}>
-            <p className="section-label">Learning</p>
-            <h2 className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-slate-50">Certifications</h2>
-            <div className="mt-8 space-y-4">
-              {learning.certifications.map((item) => (
-                <p key={item} className="border-t border-white/10 pt-4 text-base leading-8 text-slate-300/74">
-                  {item}
-                </p>
-              ))}
-            </div>
-          </motion.article>
-
-          <motion.article {...fadeUp} transition={{ duration: 0.7, ease: "easeOut", delay: 0.08 }}>
-            <p className="section-label">Education</p>
-            <h2 className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-slate-50">Background</h2>
-            <div className="mt-8 space-y-4">
-              {learning.education.map((item) => (
-                <p key={item} className="border-t border-white/10 pt-4 text-base leading-8 text-slate-300/74">
-                  {item}
-                </p>
-              ))}
-            </div>
-          </motion.article>
-        </div>
-      </section>
-
-      <section id="contact" className="section-shell max-w-6xl py-20">
-        <motion.div {...fadeUp} className="border-t border-white/10 pt-10">
-          <p className="section-label">Contact</p>
-          <h2 className="mt-5 max-w-4xl text-4xl font-semibold tracking-[-0.05em] text-slate-50 md:text-6xl">
-            Get in touch with me.
+function Contact() {
+  return (
+    <section id="contact" className="shell scroll-mt-16 pb-24 pt-28 md:pb-32 md:pt-40">
+      <div className="rule grid gap-y-6 pt-5 md:grid-cols-12 md:gap-x-6">
+        <p className="eyebrow md:col-span-3">
+          <span className="text-faint">(07)</span> Contact
+        </p>
+        <Reveal className="md:col-span-9" distance={32}>
+          <h2 className="text-[clamp(3rem,9vw,8.5rem)] font-medium leading-[0.9] tracking-[-0.06em]">
+            Let&rsquo;s build
+            <br />
+            something <em className="font-serif font-normal italic tracking-[-0.03em]">reliable.</em>
           </h2>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300/76 md:text-lg">
-            If you want to talk about infrastructure, cloud architecture, automation, observability or technical projects, feel free to reach out.
+          <p className="mt-10 max-w-[52ch] leading-7 text-muted md:text-lg md:leading-8">
+            Infrastructure, cloud architecture, automation, observability or a technical project worth discussing: my inbox is
+            open.
           </p>
 
-          <div className="mt-10 flex flex-wrap gap-4 text-sm">
-            <a href={`mailto:${contact.email}`} className="rounded-full bg-slate-50 px-5 py-3 text-slate-950 transition hover:bg-sky-100">
-              {contact.email}
+          <a
+            href={`mailto:${contact.email}`}
+            className="link-draw mt-14 inline-block text-[clamp(1.4rem,3.6vw,3rem)] leading-tight tracking-[-0.03em] hover:text-signal"
+          >
+            {contact.email}
+          </a>
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            <CopyEmail email={contact.email} />
+            <a href={contact.linkedin} target="_blank" rel="noreferrer" className="btn-ghost">
+              LinkedIn <span aria-hidden>↗</span>
             </a>
-            <a
-              href={contact.github}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-slate-100 transition hover:border-sky-300/25 hover:bg-white/[0.07]"
-            >
-              GitHub
+            <a href={contact.github} target="_blank" rel="noreferrer" className="btn-ghost">
+              GitHub <span aria-hidden>↗</span>
             </a>
-            <a
-              href={contact.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-slate-100 transition hover:border-sky-300/25 hover:bg-white/[0.07]"
-            >
-              LinkedIn
+            <a href={contact.cv} className="btn-ghost">
+              CV <span aria-hidden>↗</span>
             </a>
           </div>
-        </motion.div>
-      </section>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Person",
-            name: intro.name,
-            jobTitle: intro.title,
-            url: "https://lucas.piressimao.com.br",
-            sameAs: [contact.github, contact.linkedin],
-            address: {
-              "@type": "PostalAddress",
-              addressCountry: "BR",
-            },
-            knowsAbout: focusAreas,
-          }),
-        }}
-      />
-    </main>
+function Footer() {
+  return (
+    <footer className="shell rule flex flex-col gap-4 py-8 eyebrow md:flex-row md:items-center md:justify-between">
+      <span>© {new Date().getFullYear()} {intro.name}</span>
+      <span>
+        Brazil · <LocalTime />
+      </span>
+      <a href="#top" className="link-draw self-start hover:text-bone md:self-auto">
+        Back to top ↑
+      </a>
+    </footer>
   );
 }

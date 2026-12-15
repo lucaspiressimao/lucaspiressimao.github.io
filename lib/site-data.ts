@@ -15,6 +15,13 @@ export const quickFacts = [
   "Strong builder profile across internal tooling, AI automation and technical platforms",
 ];
 
+export const heroStats = [
+  { value: "10+", label: "Years in infrastructure and cloud operations" },
+  { value: "2", label: "Clouds run in production: AWS and Microsoft Azure" },
+  { value: "4", label: "Senior roles across hospitality, payments and digital services" },
+  { value: "PCI", label: "ISA and PCIP certified, compliance-heavy delivery" },
+];
+
 export const principles = [
   {
     title: "I prefer systems over isolated fixes",
@@ -46,7 +53,7 @@ export const openSourceProjects = [
       "An open-source, local-first Android app that turns older tablets into focused camera and media displays controlled by Home Assistant automations.",
     tags: ["Home Assistant", "Android", "RTSP", "Local-first"],
     url: "https://harm-app.github.io/",
-    icon: "/images/harm-icon.png",
+    icon: "/images/harm-icon-192.png",
   },
   {
     name: "notefor.one",

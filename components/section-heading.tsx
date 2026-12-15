@@ -1,16 +1,28 @@
+import type { ReactNode } from "react";
+import { Reveal } from "@/components/reveal";
+
 type SectionHeadingProps = {
+  index: string;
   eyebrow: string;
-  title: string;
-  description: string;
+  title: ReactNode;
+  description?: string;
 };
 
-export function SectionHeading({ eyebrow, title, description }: SectionHeadingProps) {
+/** Editorial section opener: index and label in the margin, statement in the body column. */
+export function SectionHeading({ index, eyebrow, title, description }: SectionHeadingProps) {
   return (
-    <div className="max-w-3xl">
-      <p className="section-label">{eyebrow}</p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-slate-50 md:text-5xl">{title}</h2>
-      <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300/78 md:text-lg">{description}</p>
+    <div className="rule grid gap-y-6 pt-5 md:grid-cols-12 md:gap-x-6">
+      <p className="eyebrow md:col-span-3">
+        <span className="text-faint">({index})</span> {eyebrow}
+      </p>
+      <Reveal className="md:col-span-9">
+        <h2 className="max-w-[18ch] text-balance text-[clamp(2.25rem,5vw,4.5rem)] font-medium leading-[0.98] tracking-[-0.045em]">
+          {title}
+        </h2>
+        {description ? (
+          <p className="mt-8 max-w-[56ch] text-base leading-7 text-muted md:text-lg md:leading-8">{description}</p>
+        ) : null}
+      </Reveal>
     </div>
   );
 }
-
